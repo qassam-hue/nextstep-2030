@@ -1584,6 +1584,15 @@
         ctx.restore();
       }
 
+      function truncateToWidth(ctx, text, maxWidth) {
+        if (ctx.measureText(text).width <= maxWidth) return text;
+        let t = text;
+        while (t.length > 4 && ctx.measureText(t + "...").width > maxWidth) {
+          t = t.slice(0, -1);
+        }
+        return t.trim() + "...";
+      }
+
       function wrapArabicText(ctx, text, maxWidth) {
         const words = text.split(" ");
         const lines = [];
@@ -1800,19 +1809,20 @@
         ctx.font = "700 24px Cairo, sans-serif";
         ctx.fillText("الجامعة الإسلامية بغزة  •  " + stage.label, textRightX, 340);
 
+        const idMaxW = textRightX - 135;
         ctx.fillStyle = "#ffffff";
-        ctx.font = "900 54px Cairo, sans-serif";
-        ctx.fillText(displayName, textRightX, 415);
+        ctx.font = "900 50px Cairo, sans-serif";
+        ctx.fillText(displayName, textRightX, 415, idMaxW);
 
         ctx.fillStyle = theme.accentHex;
-        ctx.font = "800 32px Cairo, sans-serif";
-        ctx.fillText(major.titleAr, textRightX, 482);
+        ctx.font = "800 30px Cairo, sans-serif";
+        ctx.fillText(major.titleAr, textRightX, 482, idMaxW);
 
         ctx.direction = "ltr";
         ctx.textAlign = "right";
         ctx.fillStyle = "rgba(255,255,255,0.75)";
-        ctx.font = "600 24px Inter, sans-serif";
-        ctx.fillText(major.titleEn, textRightX, 535);
+        ctx.font = "600 22px Inter, sans-serif";
+        ctx.fillText(major.titleEn, textRightX, 535, idMaxW);
 
         // Skills pills
         ctx.direction = "rtl";
@@ -1844,15 +1854,15 @@
           ctx.fill();
           ctx.direction = "rtl";
           ctx.textAlign = "right";
-          ctx.fillStyle = "rgba(255,255,255,0.82)";
-          ctx.font = "700 24px Cairo, sans-serif";
-          ctx.fillText(m.label, x + cardW - 24, 782);
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.font = "700 19px Cairo, sans-serif";
+          ctx.fillText(m.label, x + cardW - 20, 782, cardW - 105);
 
           ctx.direction = "ltr";
           ctx.textAlign = "left";
           ctx.fillStyle = "#ffffff";
-          ctx.font = "800 34px Inter, sans-serif";
-          ctx.fillText(m.val + "%", x + 24, 782);
+          ctx.font = "800 28px Inter, sans-serif";
+          ctx.fillText(m.val + "%", x + 20, 782);
 
           drawRoundedRect(ctx, x + 24, 835, cardW - 48, 18, 9);
           ctx.fillStyle = "rgba(255,255,255,0.15)";
@@ -1863,19 +1873,40 @@
         });
 
         // Roadmap Preview Box
-        drawRoundedRect(ctx, 100, 930, W - 200, 265, 30);
+        drawRoundedRect(ctx, 100, 930, W - 200, 272, 30);
         ctx.fillStyle = "rgba(255,255,255,0.08)";
         ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.stroke();
+
         ctx.direction = "rtl";
         ctx.textAlign = "right";
         ctx.fillStyle = theme.accentHex;
-        ctx.font = "800 26px Cairo, sans-serif";
-        ctx.fillText("أبرز محطات رحلتك حتى 2030:", W - 140, 982);
+        ctx.font = "800 25px Cairo, sans-serif";
+        ctx.fillText("أبرز محطات رحلتك حتى 2030:", W - 136, 978);
 
+        const maxRoadW = W - 272;
         major.roadmap.slice(0, 3).forEach((rm, idx) => {
+          const lineY = 1034 + idx * 54;
+          const badgeText = rm.year;
+          ctx.font = "800 19px Inter, sans-serif";
+          const bw = ctx.measureText(badgeText).width + 24;
+          drawRoundedRect(ctx, W - 136 - bw, lineY - 17, bw, 34, 10);
+          ctx.fillStyle = "rgba(255,255,255,0.14)";
+          ctx.fill();
+          ctx.direction = "ltr";
+          ctx.textAlign = "center";
+          ctx.fillStyle = theme.accentHex;
+          ctx.fillText(badgeText, W - 136 - bw / 2, lineY + 1);
+
+          ctx.direction = "rtl";
+          ctx.textAlign = "right";
           ctx.fillStyle = "#ffffff";
-          ctx.font = "700 24px Cairo, sans-serif";
-          ctx.fillText(`• ${rm.year} (${rm.phase}): ${rm.desc.slice(0, 56)}...`, W - 140, 1038 + idx * 48);
+          ctx.font = "700 21px Cairo, sans-serif";
+          const fullLine = `${rm.phase}: ${rm.desc}`;
+          const fitted = truncateToWidth(ctx, fullLine, maxRoadW - bw - 18);
+          ctx.fillText(fitted, W - 136 - bw - 16, lineY + 1);
         });
 
         // Motto & Footer
